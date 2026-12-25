@@ -52,7 +52,11 @@ You need a Lofty account. Don't have one? Connect the server and ask to start a 
 
 ### Claude Code
 
-If you sign in to Claude Code with a claude.ai account that already has the Lofty connector, it is available automatically. Otherwise:
+There are three ways to connect. Pick one.
+
+**Option 1: use your claude.ai connector (recommended).** If you sign in to Claude Code with a claude.ai account, [add the Lofty connector](https://claude.ai/directory/lofty) there once and Claude Code picks it up. Run `/mcp` and look for **claude.ai Lofty**. If it isn't listed, run `/status` to check that you are signed in with your claude.ai subscription rather than an Anthropic API key or a third-party provider such as Amazon Bedrock.
+
+**Option 2: add the server and sign in with OAuth.** Use this if you run Claude Code with an Anthropic API key or a third-party provider:
 
 ```bash
 claude mcp add --transport http \
@@ -60,7 +64,21 @@ claude mcp add --transport http \
   lofty https://mcp.lofty.com/mcp
 ```
 
-Then run `/mcp`, choose **lofty**, and sign in. Use the client ID and port exactly as shown.
+Then run `/mcp` in a session, choose **lofty**, sign in to Lofty in the browser and click **Authorize**. Claude Code stores the sign-in and refreshes it for you.
+
+- Keep the client ID and port exactly as shown. They are registered with Lofty, and a different port fails with a redirect mismatch.
+- No client secret is needed.
+
+**Option 3: use a Lofty API key.** Use this for CI and other places without a browser. Create the key in Lofty under **Settings → Integrations → API**, set it as `LOFTY_CUSTOMER_KEY`, then run:
+
+```bash
+claude mcp add --transport http lofty https://mcp.lofty.com/mcp \
+  --header "Authorization: Bearer $LOFTY_CUSTOMER_KEY"
+```
+
+**Check that it works.** Run `claude mcp list`, then ask Claude Code something like "How many leads did I get this week?". It should call `search_leads`.
+
+By default, `claude mcp add` sets the server up for the current project only. Add `--scope user` to use Lofty in all your projects. Don't combine option 1 with option 2 or 3: a server you add yourself at the same address hides the claude.ai connector.
 
 ### Cursor
 
